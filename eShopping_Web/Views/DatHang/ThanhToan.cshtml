@@ -1,0 +1,384 @@
+﻿@using eShopping_Web.Models
+@{
+    ViewBag.Title = "Thanh toán";
+
+    // Lấy tổng tiền an toàn
+    decimal tien = ViewBag.TienHang != null ? (decimal)ViewBag.TienHang : 0M;
+
+    // Lấy giỏ hàng an toàn
+    var gioHang = ViewBag.GioHang as IEnumerable<CartItem> ?? new List<CartItem>();
+}
+
+<div class="container mt-5 mb-5">
+
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-dark text-white py-3">
+            <h3 class="mb-0">
+                <i class="fa-solid fa-credit-card"></i>
+                Thanh toán đơn hàng
+            </h3>
+        </div>
+
+        <!-- HIỂN THỊ GIỎ HÀNG -->
+        <div class="card-body p-4 pb-1">
+
+            <h5 class="fw-bold mb-3">
+                <i class="fa-solid fa-cart-shopping"></i> Sản phẩm trong đơn hàng
+            </h5>
+
+            <div class="table-responsive shadow-sm mb-3">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th class="text-center" style="width:100px">SL</th>
+                            <th class="text-center" style="width:160px">Đơn giá</th>
+                            <th class="text-center" style="width:180px">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!gioHang.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    Giỏ hàng đang trống.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var sp in gioHang)
+                            {
+                                <tr>
+                                    <td>@sp.TenSP</td>
+                                    <td class="text-center">@sp.SoLuong</td>
+                                    <td class="text-center">
+                                        @String.Format("{0:N0} đ", sp.DonGia)
+                                    </td>
+                                    <td class="text-center fw-bold text-danger">
+                                        @String.Format("{0:N0} đ", sp.ThanhTien)
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-end mt-2">
+                <h4 class="fw-bold text-danger mb-0">
+                    Tổng tiền hàng: @String.Format("{0:N0} đ", tien)
+                </h4>
+            </div>
+        </div>
+
+        <div class="card-body p-4 pt-1">
+
+            <form method="post">
+
+                <!-- Khu vực -->
+                <div class="mb-4 mt-3">
+                    <h5 class="fw-bold mb-2">
+                        1. Chọn khu vực giao hàng
+                    </h5>
+                    <select name="maKV" class="form-select form-select-lg" required>
+                        @foreach (var kv in ViewBag.KhuVuc)
+                        {
+                            <option value="@kv.MaKV">@kv.TenKhuVuc</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Hình thức giao -->
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-2">
+                        2. Chọn hình thức giao
+                    </h5>
+
+                    <select name="hinhThucGiao" class="form-select form-select-lg" required>
+                        <option value="1">
+                            Giao thường (+ @String.Format("{0:N0} đ", ViewBag.PhiThuong ?? 0))
+                        </option>
+
+                        <option value="2" @(tien < 1000000 ? "disabled" : "")>
+                            Chuyển phát nhanh
+                            @(tien >= 1000000 ? " (Miễn phí)" : " (Yêu cầu ≥ 1.000.000đ)")
+                        </option>
+
+                        <option value="3" @(tien < 5000000 ? "disabled" : "")>
+                            Nhanh trong ngày
+                            @(tien >= 5000000 ? " (Miễn phí)" : " (Yêu cầu ≥ 5.000.000đ)")
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Người nhận -->
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-2">
+                        3. Thông tin người nhận
+                    </h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <input name="nguoiNhan"
+                                   class="form-control form-control-lg"
+                                   placeholder="Họ tên"
+                                   required />
+                        </div>
+                        <div class="col-md-5">
+                            <input name="diaChiNhan"
+                                   class="form-control form-control-lg"
+                                   placeholder="Địa chỉ"
+                                   required />
+                        </div>
+                        <div class="col-md-3">
+                            <input name="sdtNhan"
+                                   class="form-control form-control-lg"
+                                   placeholder="Số điện thoại"
+                                   required />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh toán thẻ -->
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-2">
+                        4. Thanh toán thẻ
+                    </h5>
+
+                    <div class="card p-4 shadow-sm" style="border-radius: 12px;">
+
+                        <label class="fw-bold mb-2">Loại thẻ</label>
+                        <div class="d-flex gap-3 mb-3">
+                            <label class="card-type">
+                                <input type="radio" name="CardType" value="Visa" checked />
+                                <img src="@Url.Content("~/Content/images/visa.png")" alt="Visa" />
+                            </label>
+
+                            <label class="card-type">
+                                <input type="radio" name="CardType" value="MasterCard" />
+                                <img src="@Url.Content("~/Content/images/mastercard.png")" alt="MasterCard" />
+                            </label>
+
+                            <label class="card-type">
+                                <input type="radio" name="CardType" value="JCB" />
+                                <img src="@Url.Content("~/Content/images/discover.png")" alt="JCB" />
+                            </label>
+                            <label class="card-type">
+                                <input type="radio" name="CardType" value="JCB" />
+                                <img src="@Url.Content("~/Content/images/americanexpress.png")" alt="JCB" />
+                            </label>
+                        </div>
+
+
+                        <input type="hidden" id="loaiThe" name="loaiThe" required />
+
+                        <label class="mt-2">Số thẻ</label>
+                        <input id="soThe" name="soThe"
+                               class="form-control mb-2"
+                               placeholder="Nhập số thẻ..."
+                               required />
+
+                        <label>Ngày hết hạn (yyyy-MM-dd)</label>
+                        <input id="ngayHetHan" name="ngayHetHan"
+                               class="form-control mb-2"
+                               placeholder="Ví dụ: 2026-12-31"
+                               required />
+
+                        <label>Tên chủ thẻ</label>
+                        <input id="chuThe" name="chuThe"
+                               class="form-control mb-2"
+                               placeholder="Nhập tên in trên thẻ"
+                               required />
+
+                        <label>CSV</label>
+                        <input id="csv" name="csv"
+                               class="form-control"
+                               placeholder="CSV"
+                               required />
+                    </div>
+
+                    <!-- POPUP CẢNH BÁO -->
+                    <div id="popupWarning" class="popup-warning">
+                        <div class="popup-content">
+                            <h5>⚠ Lỗi thông tin thẻ</h5>
+                            <p id="popupText"></p>
+                            <button type="button"
+                                    onclick="closePopup()"
+                                    class="btn btn-danger btn-sm mt-2">
+                                Đóng
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Nút submit -->
+                <div class="text-end">
+                    <button class="btn btn-success btn-lg px-4">
+                        <i class="fa-solid fa-circle-check"></i> Xác nhận đặt hàng
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .card-type {
+        width: 80px;
+        padding: 8px;
+        border: 2px solid #ccc;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+        background: #fff;
+    }
+
+        .card-type img {
+            width: 100%;
+            display: block;
+        }
+
+        .card-type.active {
+            border-color: #0d6efd;
+            box-shadow: 0 0 10px rgba(13,110,253,0.5);
+            transform: translateY(-2px);
+        }
+
+    /* Popup cảnh báo */
+    .popup-warning {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+
+    .popup-content {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        width: 320px;
+        text-align: center;
+        animation: popupShow 0.3s;
+    }
+
+    keyframes popupShow {
+        from {
+            opacity: 0;
+            transform: scale(0.7);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+</style>
+
+<script>
+    let selectedCard = null;
+
+    // Chọn loại thẻ
+    document.querySelectorAll(".card-type").forEach(el => {
+        el.addEventListener("click", function () {
+
+            // remove active from all
+            document.querySelectorAll(".card-type").forEach(c => c.classList.remove("active"));
+
+            // add active to selected
+            this.classList.add("active");
+            selectedCard = this.dataset.card;
+
+            document.getElementById("loaiThe").value = selectedCard;
+
+            let soThe = document.getElementById("soThe");
+            let csv = document.getElementById("csv");
+
+            if (selectedCard === "American") {
+                soThe.maxLength = 15;
+                soThe.minLength = 15;
+                soThe.placeholder = "Số thẻ American (15 số)";
+
+                csv.maxLength = 4;
+                csv.minLength = 4;
+                csv.placeholder = "CSV (4 số)";
+            } else {
+                soThe.maxLength = 16;
+                soThe.minLength = 16;
+                soThe.placeholder = "Số thẻ (16 số)";
+
+                csv.maxLength = 3;
+                csv.minLength = 3;
+                csv.placeholder = "CSV (3 số)";
+            }
+        });
+    });
+
+    // Chỉ cho nhập số
+    document.getElementById("soThe").addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, '');
+    });
+    document.getElementById("csv").addEventListener("input", function () {
+        this.value = this.value.replace(/\D/g, '');
+    });
+
+    // Popup hiển thị
+    function showPopup(msg) {
+        document.getElementById("popupText").innerText = msg;
+        document.getElementById("popupWarning").style.display = "flex";
+    }
+    function closePopup() {
+        document.getElementById("popupWarning").style.display = "none";
+    }
+
+    // Validate thẻ
+    function validateCardInputs() {
+        let loai = document.getElementById("loaiThe").value;
+        let num = document.getElementById("soThe").value;
+        let csv = document.getElementById("csv").value;
+
+        if (!loai) {
+            showPopup("Hãy chọn loại thẻ trước!");
+            return false;
+        }
+
+        if (loai === "American") {
+            if (num.length !== 15) {
+                showPopup("Thẻ American Express phải có đúng 15 số!");
+                return false;
+            }
+            if (csv.length !== 4) {
+                showPopup("CSV của American Express phải có 4 số!");
+                return false;
+            }
+        } else {
+            if (num.length !== 16) {
+                showPopup("Thẻ Visa / Master / Discover phải có đúng 16 số!");
+                return false;
+            }
+            if (csv.length !== 3) {
+                showPopup("CSV phải có 3 số!");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Chặn submit nếu thông tin thẻ sai
+    document.querySelector("form").addEventListener("submit", function (e) {
+        if (!validateCardInputs()) {
+            e.preventDefault();
+        }
+    });
+</script>

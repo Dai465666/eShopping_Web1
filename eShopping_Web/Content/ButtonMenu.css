@@ -1,0 +1,33 @@
+﻿/* ================= CATEGORY BUTTON ================= */
+.category-bar {
+    background: #ffffff;
+    border-bottom: 1px solid #e6e6e6;
+    padding: 12px 0;
+}
+
+.cat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #333;
+    background: #f8f8f8;
+    border-radius: 30px;
+    border: 1px solid #ddd;
+    text-decoration: none;
+    transition: 0.25s ease;
+}
+
+    .cat-btn:hover {
+        background: #ffc107;
+        color: #000 !important;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border-color: #ffc107;
+    }
+
+    .cat-btn i {
+        font-size: 20px;
+    }

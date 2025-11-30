@@ -1,0 +1,43 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row mt-3">
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Sản phẩm</h5>
+                <p class="display-6">@ViewBag.TongSanPham</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Đơn hàng</h5>
+                <p class="display-6">@ViewBag.TongDonHang</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Khách hàng</h5>
+                <p class="display-6">@ViewBag.TongKhachHang</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Doanh thu</h5>
+                <p class="display-6">
+                    @String.Format("{0:N0} đ", ViewBag.DoanhThu)
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+

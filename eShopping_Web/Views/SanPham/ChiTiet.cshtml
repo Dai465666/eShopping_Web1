@@ -1,0 +1,60 @@
+﻿@model eShopping_Web.Models.SanPham
+
+<h2>@Model.TenSP</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <img src="@Model.HinhAnh" class="img-fluid" />
+    </div>
+
+    <div class="col-md-6">
+        <h3>@String.Format("{0:N0} đ", Model.DonGia)</h3>
+
+        <p><b>Hãng sản xuất:</b> @Model.HangSX</p>
+        <p><b>Mô tả:</b> @Model.MoTa</p>
+        <p><b>Thông số kỹ thuật:</b> @Model.ThongSo</p>
+
+        <a href="#"
+           class="btn btn-success btn-them-gio"
+           data-id="@Model.MaSP">
+            Thêm vào giỏ hàng của bạn
+        </a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Bắt sự kiện click vào nút 'Thêm vào giỏ'
+        $('.btn-them-gio').click(function (e) {
+            e.preventDefault(); // Chặn chuyển hướng trang
+
+            var id = $(this).data('id'); // Lấy mã SP
+
+            $.ajax({
+                url: '/GioHang/ThemVaoGio', // Gọi hàm Controller
+                type: 'POST',
+                data: { maSP: id },
+                success: function (res) {
+                    if (res.status) {
+                        // Thông báo thành công
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Đã thêm vào giỏ!',
+                            text: res.message,
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                    } else {
+                        Swal.fire('Lỗi', res.message, 'error');
+                    }
+                },
+                error: function () {
+                    alert("Lỗi kết nối server!");
+                }
+            });
+        });
+    });
+</script>   

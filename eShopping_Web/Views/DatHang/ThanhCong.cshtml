@@ -1,0 +1,92 @@
+﻿@model eShopping_Web.Models.DonHang
+
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+
+    <div class="card shadow-lg border-0" style="border-radius: 14px;">
+        <div class="card-header bg-success text-white py-4" style="border-radius: 14px 14px 0 0;">
+            <h2 class="fw-bold mb-0">
+                <i class="fa-solid fa-circle-check"></i>
+                Đặt hàng thành công!
+            </h2>
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Thông tin đơn -->
+            <div class="mb-4">
+                <h4 class="fw-bold text-dark mb-3">📄 Thông tin đơn hàng</h4>
+
+                <p class="fs-5 mb-2">
+                    <strong>Mã đơn hàng:</strong>
+                    <span class="text-primary fw-bold">#@Model.MaDH</span>
+                </p>
+
+                <p class="fs-5 mb-2">
+                    <strong>Ngày đặt:</strong>
+                    @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                </p>
+
+                <p class="fs-5">
+                    <strong>Tổng tiền:</strong>
+                    <span class="text-danger fw-bold fs-4">
+                        @String.Format("{0:N0} đ", Model.TongTien)
+                    </span>
+                </p>
+            </div>
+
+            <!-- Danh sách sản phẩm -->
+            <div class="mt-4">
+                <h4 class="fw-bold mb-3">🛒 Sản phẩm đã mua</h4>
+
+                @if (Model.ChiTietDonHang != null && Model.ChiTietDonHang.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-center">Đơn giá</th>
+                                    <th class="text-center">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ChiTietDonHang)
+                                {
+                                    <tr>
+                                        <td>@item.SanPham.TenSP</td>
+                                        <td class="text-center">@item.SoLuong</td>
+                                        <td class="text-center">@String.Format("{0:N0} đ", item.DonGia)</td>
+                                        <td class="text-center fw-bold text-danger">
+                                            @String.Format("{0:N0} đ", item.DonGia * item.SoLuong)
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        Không có sản phẩm nào trong đơn hàng.
+                    </div>
+                }
+            </div>
+
+            <!-- Nút -->
+            <div class="text-center mt-4">
+                <a href="@Url.Action("Index","TrangChu")" class="btn btn-primary btn-lg px-4">
+                    <i class="fa-solid fa-house"></i> Quay về trang chủ
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
